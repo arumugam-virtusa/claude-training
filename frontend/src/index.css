@@ -1,0 +1,202 @@
+/* MarketScope design tokens — "trading terminal" direction: a dark, data-dense aesthetic
+   appropriate to a brokerage tool, distinct from the generic light SaaS-dashboard default.
+   Signature element: the monospace ticker-style price/quantity treatment used throughout,
+   echoing the real vernacular of trading terminals rather than a decorative flourish. */
+
+:root {
+  --color-bg: #0b0f14;
+  --color-surface: #121821;
+  --color-surface-raised: #1a2230;
+  --color-border: #263244;
+  --color-text: #e6edf3;
+  --color-text-dim: #8b98a9;
+  --color-accent: #ffb020;       /* amber ticker accent */
+  --color-gain: #3ddc84;
+  --color-loss: #ff5c5c;
+  --color-admin: #6c8cff;
+
+  --font-display: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  --radius: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.app-header__brand {
+  font-family: var(--font-data);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  font-size: 1.1rem;
+  color: var(--color-accent);
+}
+
+.app-nav {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.app-nav a {
+  color: var(--color-text-dim);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+}
+
+.app-nav a:hover,
+.app-nav a.active {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+}
+
+.app-main {
+  flex: 1;
+  padding: var(--space-4);
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.ticker-value {
+  font-family: var(--font-data);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.ticker-value--gain { color: var(--color-gain); }
+.ticker-value--loss { color: var(--color-loss); }
+
+.label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-dim);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: 0.9rem;
+}
+
+th, td {
+  text-align: left;
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+th {
+  color: var(--color-text-dim);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+
+button, input, select {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+button {
+  background: var(--color-accent);
+  color: #1a1306;
+  border: none;
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+input, select {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-family: var(--font-data);
+  text-transform: uppercase;
+}
+
+.badge--pending { background: #3a2f12; color: var(--color-accent); }
+.badge--executed { background: #102b1c; color: var(--color-gain); }
+.badge--cancelled, .badge--rejected { background: #2b1414; color: var(--color-loss); }
+
+@media (max-width: 720px) {
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .app-main {
+    padding: var(--space-3);
+  }
+}
