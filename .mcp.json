@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@executeautomation/playwright-mcp-server"],
+      "env": {
+        "PLAYWRIGHT_BASE_URL": "http://localhost:8080",
+        "PLAYWRIGHT_HEADLESS": "true"
+      },
+      "description": "Used by the reviewer/evaluator agent to drive Playwright UI validation against the running frontend + backend during each sprint's evaluator pass. See sprint-contracts/ for invocation evidence and tests/e2e/ (Playwright spec files) for the test suite itself."
+    }
+  }
+}

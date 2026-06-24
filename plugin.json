@@ -1,0 +1,41 @@
+{
+  "name": "marketscope-trading-substrate",
+  "version": "0.1.0",
+  "description": "Project-specific AI-native engineering substrate for MarketScope (BC-AINE-006): trading-and-analytics-specific specs, agents, skills, hooks, and commands layered on top of the Claude Harness Engine plugin foundation.",
+  "author": "Aru",
+  "extends": "claude-harness-engine",
+  "specs": [
+    "specs/app_spec.md",
+    "specs/user-management_spec.md",
+    "specs/stock-catalog_spec.md",
+    "specs/watchlist_spec.md",
+    "specs/order_spec.md",
+    "specs/portfolio_spec.md",
+    "specs/analytics_spec.md"
+  ],
+  "agents": [
+    ".claude/agents/portfolio-stats-agent.md",
+    ".claude/agents/order-lifecycle-agent.md"
+  ],
+  "skills": [
+    ".claude/skills/watchlist-validator/SKILL.md",
+    ".claude/skills/portfolio-pnl-calculator/SKILL.md"
+  ],
+  "commands": [
+    ".claude/commands/new-feature-spec.md",
+    ".claude/commands/ac-coverage-report.md"
+  ],
+  "hooks": [
+    ".claude/hooks/password-hash-check.sh",
+    ".claude/hooks/role-boundary-check.sh",
+    ".claude/hooks/executed-order-immutability-check.sh",
+    ".claude/hooks/bigdecimal-money-check.sh"
+  ],
+  "mcpServers": {
+    "playwright": {
+      "configFile": ".mcp.json"
+    }
+  },
+  "domain": "FinTech — Capital Markets / Brokerage",
+  "businessCaseId": "BC-AINE-006"
+}
