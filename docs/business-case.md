@@ -1,0 +1,84 @@
+# Business Case — MarketScope (Stock Trading & Portfolio Analytics Platform)
+
+**Document owner:** Aru (AI-Native Engineer, architect & quality gatekeeper)
+**Status:** Living document — see Spec-Is-Truth rule in `specs/app_spec.md`. If this document and the code
+ever disagree, this document and the linked specs win; code is regenerated to match.
+
+## 1. Problem
+
+Retail brokerages that want to offer self-serve investing today either buy an expensive white-label
+trading stack or spend months building one from scratch. There is no lightweight, auditable reference
+platform that a brokerage's engineering team can stand up quickly to validate the *workflow* — account
+onboarding, catalog browsing, watchlists, order placement, and portfolio reporting — before committing
+to a real exchange integration.
+
+MarketScope solves the workflow problem in isolation: a customer can open an account, browse a stock
+catalog, build watchlists, place buy/sell orders against a simulated market feed, and see their portfolio's
+performance — all on append-only, auditable data, without any of the regulatory and infrastructure
+overhead of a real settlement system.
+
+## 2. Target Users
+
+| User | Need |
+|---|---|
+| **Retail customer** | Register, browse stocks, build watchlists, place orders, and track portfolio P&L without friction. |
+| **Platform admin / compliance ops** | Manage the stock catalog, manage user accounts and roles (including suspension), and audit order activity across the platform. |
+| **Engineering team (internal)** | A reference implementation with enforced architectural boundaries (role separation, append-only order history, fixed-point money math) that can be extended toward a real brokerage system with confidence. |
+
+## 3. Success Metrics
+
+Since this is a capstone reference platform rather than a production launch, "success" is defined in terms
+of correctness and auditability rather than business KPIs:
+
+- 100% of functional acceptance criteria (AC-01 through AC-10) have at least one passing, AC-tagged
+  automated test.
+- Zero floating-point usage anywhere in price, quantity, or P&L computation paths (enforced by
+  architecture test, not just code review).
+- Zero mutation of executed orders post-execution (enforced by architecture test + hook).
+- 100% of ADMIN-only endpoints are unreachable by a CUSTOMER-role token (enforced by architecture
+  test).
+- All database migrations are additive only — no destructive migration ever merged to `main`.
+- Build is green on `main` at all times; every change arrives via PR, never a direct push.
+
+## 4. Domain Rules (Authoritative Summary)
+
+These are the rules that the domain layer (`src/main/java/com/marketscope/domain/`) must encode as
+explicit validators/policy classes, not just incidental `if` statements buried in services:
+
+1. **Account lifecycle.** New accounts are created `ACTIVE` with role `CUSTOMER`. Only `ADMIN` can
+   change a user's role, and every change is audited with actor + timestamp.
+2. **Catalog integrity.** Stock symbols are never hard-deleted. Removing a symbol from circulation is a
+   status transition to `DELETED`, not a row deletion.
+3. **Watchlist bounds.** A customer may hold at most 10 watchlists. Each watchlist needs a name and at
+   least one symbol. Rename/add-symbol/remove-symbol/delete are atomic — a partial failure rejects the
+   whole operation with `WatchlistUpdateException` rather than leaving a half-applied state.
+4. **Order lifecycle.** Orders are created `PENDING` with a server-side timestamp (never a client-supplied
+   one — that would be a forgeable audit trail). Valid transitions are `PENDING → EXECUTED`,
+   `PENDING → CANCELLED`, `PENDING → REJECTED`. Any other transition raises
+   `InvalidOrderStateException`. Once `EXECUTED`, an order record is immutable — append-only, no edits,
+   no deletes.
+5. **Funds check.** A BUY order is rejected with `InsufficientFundsException` if `quote_price × quantity`
+   exceeds the customer's `available_cash`. This computation is always `BigDecimal`; floating-point types
+   are not permitted anywhere on this path.
+6. **Portfolio valuation.** Portfolio statistics (`total_invested`, `current_value`, `absolute_pnl`,
+   `percent_pnl`) are derived from the append-only order history plus the current simulated quote feed —
+   never stored as a separately-mutable cache that could drift from the source of truth.
+7. **Role boundary.** Every `ADMIN` endpoint is unreachable by a `CUSTOMER`-role principal, enforced at
+   the controller layer and independently verified by an architecture test — not just by a unit test of the
+   security config.
+
+## 5. Value Proposition
+
+MarketScope demonstrates that a brokerage workflow can be built with full auditability and architectural
+discipline baked in from day one — fixed-point money, append-only trade history, enforced role
+boundaries, and atomic multi-step operations — using an AI-native engineering process where every line
+of production code is generated by supervised Claude Code agents against a spec, rather than hand-written
+and later audited. The artifact value is twofold: a working reference platform, and a reusable substrate
+(specs, agents, skills, hooks) that the next AI-native project in this domain can extend rather than rebuild.
+
+## 6. Explicit Out-of-Scope (do not build)
+
+Real exchange connectivity/order-matching, real broker settlement (T+1/clearing), real-time WebSocket
+market data (a polled REST stub is used instead), margin/leverage/options/derivatives/futures,
+multi-currency/FX, real KYC document workflows (a boolean verification flag is stubbed instead), tax
+computation beyond basic gain/loss, and production deployment/secrets/multi-region concerns.

@@ -1,0 +1,30 @@
+# Build outputs
+target/
+*.class
+
+# Frontend
+frontend/node_modules/
+frontend/build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Env files that might contain secrets - never commit real values
+.env
+.env.local
+
+# H2 file-based DB artifacts (if ever switched from in-memory)
+*.db
+*.trace.db
+
+# Playwright
+test-results/
+playwright-report/
