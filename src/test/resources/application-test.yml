@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:marketscope-test-${random.uuid};DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+marketscope:
+  jwt:
+    secret: test-only-secret-key-not-for-any-real-environment-32bytes-min
+  market-feed:
+    tick-interval-ms: 999999999  # effectively disabled during tests; ticks are triggered manually where needed

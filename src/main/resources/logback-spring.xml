@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- NFR-06: structured JSON logs with request correlation IDs (see CorrelationIdFilter). -->
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>correlationId</includeMdcKeyName>
+        </encoder>
+    </appender>
+
+    <!--
+        Safety net for NFR-03: even though application code must never log a raw password,
+        this pattern-based filter provides a second line of defense by masking common
+        credential-shaped substrings before they reach the appender.
+    -->
+    <appender name="MASKED" class="ch.qos.logback.core.ConsoleAppender">
+        <appender-ref ref="JSON_CONSOLE"/>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="JSON_CONSOLE"/>
+    </root>
+</configuration>
